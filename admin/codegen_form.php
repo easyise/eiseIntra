@@ -101,7 +101,7 @@ function getUpdateCode($toGen, $arrTable, $conf = array()){
         $tblName = $arrTable["table"];
        
 
-        $strCode = "UPDATE $tblName SET\r\n".$indent."    ";
+        $strCode = "UPDATE $tblName SET\r\n".$conf['indent']."    ";
         $strPKs = $arrTable["PKCond"];
         
         $strFields = fieldsByArray($toGen, $arrTable, $conf['dataArray'], $conf['indent']);
@@ -369,6 +369,7 @@ switch ($_GET["toGen"]){
         break;
     case "Form":
         
+        $strCode = "";
         $strCode .= "<?php\r\n";
         $strCode .= "include 'common/auth.php';\n\n";
         
@@ -405,7 +406,7 @@ switch ($_GET["toGen"]){
 
             switch($col['DataType']){
                 case 'FK':
-                    if ( $col["ref_table"]!=""){
+                    if (!empty($col["ref_table"]) && $col["ref_table"]!=""){
                         $arrRefTable = $intra->getTableInfo($dbName, $col["ref_table"]);
 
                         $fields .= "echo \$intra->field('{$title}', '{$col['Field']}', {$fieldValue}, array('type'=>'select', 'source'=>'{$col['ref_table']}'"
@@ -413,12 +414,12 @@ switch ($_GET["toGen"]){
                             ."));\r\n\r\n";
                     } else {
                         $fieldSources .= "\$src_{$col['Field']} = array ('option1'=>'text1', 'option2'=>'text2');\n";
-                        $fields .= ($fields ? CODE_INDENT.'.': '')."\$intra->field(\$intra->translate('{$title}'), '{$col['Field']}', {$fieldValue}, array('type'=>'select', 'source'=>\$src_{$col['Field']}))\n";
+                        $fields .= ($fields ? CODE_INDENT.'.': '')."\$intra->field(__('{$title}'), '{$col['Field']}', {$fieldValue}, array('type'=>'select', 'source'=>\$src_{$col['Field']}))\n";
                     }
                     break;
                 default:
                     $type = ($col['DataType']=='text' ? '' : ", array('type'=>'{$col['DataType']}')");
-                    $fields .= ($fields ? CODE_INDENT.'.': '')."\$intra->field(\$intra->translate('{$title}'), '{$col['Field']}', {$fieldValue}{$type})\n";
+                    $fields .= ($fields ? CODE_INDENT.'.': '')."\$intra->field(__('{$title}'), '{$col['Field']}', {$fieldValue}{$type})\n";
                     break;
             }
            
@@ -491,12 +492,12 @@ public function update(\$nd){
 
 \$intra->dataAction(array('update', 'delete'), {$objName}, \$_POST);
 
-\$arrActions[]= Array ('title' => $intra->translate('Back to list')
+\$arrActions[]= Array ('title' => __('Back to list')
        , 'action' => {$objName}->conf['list']
        , 'class'=> 'ss_arrow_left'
     );
 
-include eiseIntraAbsolutePath.'inc-frame_top.php';
+include eiseIntraAbsolutePath.'inc_top.php';
 
 {$fieldSources}\$fields = {$fields};
 
@@ -506,7 +507,7 @@ include eiseIntraAbsolutePath.'inc-frame_top.php';
 
 echo {$objName}->form(\$fields);
 
-include eiseIntraAbsolutePath.'inc-frame_bottom.php';
+include eiseIntraAbsolutePath.'inc_bottom.php';
 ";
 
 
