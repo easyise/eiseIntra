@@ -386,10 +386,10 @@ public function removeColumn($field){
 public function handleDataRequest(){ // handle requests and return them with Ajax, Excel, XML, PDF, whatsoever user can ask
 
     $DataAction = isset($_POST["DataAction"]) ? $_POST["DataAction"] : (isset($_GET["DataAction"]) ? $_GET["DataAction"] : null);
-    if (!$DataAction || $DataAction=='getPostRequest'){
-        $this->cacheColumns();
-        return;
-    }
+    // if (!$DataAction || $DataAction=='getPostRequest'){
+    //     $this->cacheColumns();
+    //     return;
+    // }
     
     $this->getCachedColumns();
 
@@ -787,6 +787,7 @@ private function showTableHeader(){
                     case "combobox":
                         $arrCombo = $this->getComboboxSource($col);
                         $col['source_raw'] = $arrCombo;
+                        $this->Columns[$ix]['source_raw'] = $arrCombo;
                         $strTDFilter .= "<select id='cb_".$col["filter"]."' name='".$this->name."_".$col["filter"]."' class='el-filter'>\r\n";
                         $strTDFilter .= "<option value=''>\r\n";
                         foreach ($arrCombo as $value => $text) {
@@ -873,6 +874,8 @@ private function showTableHeader(){
         ."<thead>\n"
         ."<tr class=\"el-tr-titles\">{$firstRow}</tr>\n"
         ."</thead>\n";
+
+    $this->cacheColumns();
     
     return $strOut;
 
@@ -1801,7 +1804,9 @@ private function formatData($col, $val, $rw){
                     ? $rw[$col['field']."_Text"]
                     : (is_array($col['source']) 
                         ? (!empty($col['source'][$val]) ? $col['source'][$val] : $val)
-                        : $val)
+                        : (!empty($col['source_raw']) 
+                            ? (!empty($col['source_raw'][$val]) ? $col['source_raw'][$val] : $val)
+                            : $val))
                     );
                 break;
             case "text":
