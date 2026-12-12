@@ -405,7 +405,7 @@ $grdMX->Columns[] = Array(
 if($oSQL->d("SHOW TABLES LIKE 'stbl_role_action'")){
     $sqlRol = "SELECT * FROM stbl_role";
     $rsRol = $oSQL->do_query($sqlRol);
-    if($oSQL->n($rsRol<=5)){
+    if($oSQL->n($rsRol)<=5){
         while ($rwRol = $oSQL->fetch_array($rsRol)){
            $fld = "rlaID_".$rwRol["rolID"];
            $grdMX->Columns[] = Array(
