@@ -878,6 +878,9 @@ function showActionButtons(){
                 if(count(array_intersect($this->intra->arrUsrData['roleIDs'], (array)$rwAct['RLA']))==0)
                     continue;
 
+                if($rwAct['actFlagSystem'])
+                    continue;
+
                 $title = $rwAct["actTitle{$this->intra->local}"];
                   
                 $strID = "btn_".$rwAct["actID"]."_".
